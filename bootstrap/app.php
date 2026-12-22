@@ -58,6 +58,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->prefix('sp')
                 ->name('sp.')
                 ->group(base_path('routes/sp.php'));
+            
+            Route::middleware(['web', 'cekloginlab'])
+                ->prefix('rad')
+                ->name('rad.')
+                ->group(base_path('routes/rad.php'));    
         },
     )
 
