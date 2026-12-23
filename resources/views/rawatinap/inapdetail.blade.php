@@ -246,50 +246,91 @@
 
                         <div class="table-responsive">
 
-                            <table class="table table-bordered table-striped mb-0">
+                            <table class="table table-bordered table-striped mb-0 table-lab-modern">
 
                                 <thead>
-
                                     <tr>
-                                        <th>ID Lab</th>
-                                        <th>Tanggal</th>
-                                        <th>Dokter</th>
-                                        <th class="text-right">
-                                            Total
-                                        </th>
+                                        <th class="lab-col-id">ID Lab</th>
+                                        <th class="lab-col-tanggal">Tanggal</th>
+                                        <th class="lab-col-dokter">Dokter</th>
+                                        <th class="lab-col-periksa">Pemeriksaan</th>
+                                        <th class="lab-col-total text-right">Total</th>
                                     </tr>
-
                                 </thead>
-
 
                                 <tbody>
 
                                     @forelse ($lab as $l)
                                         @php
+                                            $detail = collect($labDetail[$l->IDLab] ?? []);
 
-                                            $totalLab = collect($labDetail[$l->IDLab] ?? [])->sum('Biaya');
+                                            $totalLab = $detail->sum('Biaya');
 
+                                            $namaLab = $detail
+                                                ->pluck('Perik')
+                                                ->filter()
+                                                ->map(fn($nama) => trim($nama))
+                                                ->filter()
+                                                ->unique()
+                                                ->values();
+
+                                            $namaLengkap = $namaLab->implode(', ');
+
+                                            $batasTampil = 6;
+
+                                            $sisaLab = max(0, $namaLab->count() - $batasTampil);
                                         @endphp
-
 
                                         <tr class="row-click" onclick="openDetailLab({{ $l->IDLab }})">
 
-                                            <td>
+                                            {{-- ID LAB --}}
+                                            <td class="lab-col-id">
                                                 {{ $l->IDLab ?? '-' }}
                                             </td>
 
-                                            <td>
+                                            {{-- TANGGAL --}}
+                                            <td class="lab-col-tanggal">
                                                 {{ $l->TLab ? date('d/m/Y', strtotime($l->TLab)) : '-' }}
                                             </td>
 
-                                            <td>
+                                            {{-- DOKTER --}}
+                                            <td class="lab-col-dokter">
                                                 {{ $l->Dokter ?? '-' }}
                                             </td>
 
-                                            <td class="text-right font-weight-bold">
+                                            {{-- PEMERIKSAAN --}}
+                                            <td class="lab-col-periksa" title="{{ $namaLengkap }}">
 
-                                                Rp
-                                                {{ number_format($totalLab, 0, ',', '.') }}
+                                                <div class="lab-list-pemeriksaan">
+
+                                                    @forelse ($namaLab->take($batasTampil) as $nama)
+                                                        <span class="lab-item-badge" title="{{ $nama }}">
+
+                                                            {{ \Illuminate\Support\Str::limit($nama, 10, '...') }}
+
+                                                        </span>
+
+                                                    @empty
+
+                                                        <span class="text-muted">-</span>
+                                                    @endforelse
+
+                                                    @if ($sisaLab > 0)
+                                                        <span class="lab-item-more" title="{{ $namaLengkap }}">
+
+                                                            +{{ $sisaLab }} lainnya
+
+                                                        </span>
+                                                    @endif
+
+                                                </div>
+
+                                            </td>
+
+                                            {{-- TOTAL --}}
+                                            <td class="lab-col-total text-right font-weight-bold">
+
+                                                Rp {{ number_format($totalLab, 0, ',', '.') }}
 
                                             </td>
 
@@ -298,18 +339,15 @@
                                     @empty
 
                                         <tr>
-
-                                            <td colspan="4" class="text-center text-muted py-4">
+                                            <td colspan="5" class="text-center text-muted py-4">
 
                                                 Tidak ada data laboratorium.
 
                                             </td>
-
                                         </tr>
                                     @endforelse
 
                                 </tbody>
-
                             </table>
 
                         </div>
@@ -917,6 +955,104 @@
 
         .label-block.dropdown-toggle::after {
             margin-left: 6px;
+        }
+
+        /* =========================================
+            TABEL LABORATORIUM MODERN
+            ========================================= */
+
+        .table-lab-modern {
+            width: 100%;
+            font-size: 15px;
+            table-layout: fixed;
+            min-width: 900px;
+        }
+
+        /* Header */
+        .table-lab-modern thead th {
+            padding: 12px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            vertical-align: middle;
+        }
+
+        /* Body */
+        .table-lab-modern tbody td {
+            padding: 10px 14px;
+            vertical-align: middle;
+            line-height: 1.4;
+        }
+
+        /* Lebar masing-masing kolom */
+        .table-lab-modern .lab-col-id {
+            width: 105px;
+            white-space: nowrap;
+        }
+
+        .table-lab-modern .lab-col-tanggal {
+            width: 125px;
+            white-space: nowrap;
+        }
+
+        .table-lab-modern .lab-col-dokter {
+            width: 220px;
+            overflow-wrap: anywhere;
+        }
+
+        .table-lab-modern .lab-col-periksa {
+            width: auto;
+        }
+
+        .table-lab-modern .lab-col-total {
+            width: 150px;
+            white-space: nowrap;
+        }
+
+        /* List pemeriksaan */
+        .lab-list-pemeriksaan {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Badge pemeriksaan */
+        .lab-item-badge {
+            display: inline-block;
+            padding: 4px 8px;
+
+            background: #eef2ff;
+            color: #3457c0;
+
+            border: 1px solid #dce4fc;
+            border-radius: 5px;
+
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.2;
+
+            white-space: nowrap;
+        }
+
+        /* Jumlah pemeriksaan lainnya */
+        .lab-item-more {
+            display: inline-block;
+            padding: 4px 8px;
+
+            background: #e9ecef;
+            color: #495057;
+
+            border-radius: 5px;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            white-space: nowrap;
+        }
+
+        /* Hover */
+        .table-lab-modern .row-click:hover td {
+            background: #f0f4ff !important;
         }
     </style>
 
