@@ -267,14 +267,19 @@
                                             $totalLab = $detail->sum('Biaya');
 
                                             $namaLab = $detail
-                                                ->pluck('Perik')
-                                                ->filter()
-                                                ->map(fn($nama) => trim($nama))
-                                                ->filter()
-                                                ->unique()
+                                                ->filter(fn($item) => trim((string) ($item->Perik ?? '')) !== '')
+                                                ->groupBy(fn($item) => trim($item->Perik))
+                                                ->map(function ($items, $nama) {
+                                                    return [
+                                                        'nama' => $nama,
+                                                        'kosong' => $items->contains(function ($item) {
+                                                            return trim((string) ($item->Levels ?? '')) === '';
+                                                        }),
+                                                    ];
+                                                })
                                                 ->values();
 
-                                            $namaLengkap = $namaLab->implode(', ');
+                                            $namaLengkap = $namaLab->pluck('nama')->implode(', ');
 
                                             $batasTampil = 6;
 
@@ -303,10 +308,12 @@
 
                                                 <div class="lab-list-pemeriksaan">
 
-                                                    @forelse ($namaLab->take($batasTampil) as $nama)
-                                                        <span class="lab-item-badge" title="{{ $nama }}">
+                                                    @forelse ($namaLab->take($batasTampil) as $item)
+                                                        <span
+                                                            class="lab-item-badge {{ $item['kosong'] ? 'lab-item-kosong' : '' }}"
+                                                            title="{{ $item['nama'] }} - {{ $item['kosong'] ? 'Belum ada hasil' : 'Sudah ada hasil' }}">
 
-                                                            {{ \Illuminate\Support\Str::limit($nama, 10, '...') }}
+                                                            {{ \Illuminate\Support\Str::limit($item['nama'], 10, '...') }}
 
                                                         </span>
 
@@ -958,8 +965,8 @@
         }
 
         /* =========================================
-            TABEL LABORATORIUM MODERN
-            ========================================= */
+                TABEL LABORATORIUM MODERN
+                ========================================= */
 
         .table-lab-modern {
             width: 100%;
@@ -1021,10 +1028,10 @@
             display: inline-block;
             padding: 4px 8px;
 
-            background: #eef2ff;
-            color: #3457c0;
+            background: #e9ecef;
+            color: #495057;
 
-            border: 1px solid #dce4fc;
+            border: 1px solid #dee2e6;
             border-radius: 5px;
 
             font-size: 12px;
@@ -1032,6 +1039,14 @@
             line-height: 1.2;
 
             white-space: nowrap;
+        }
+
+        /* Pemeriksaan belum ada hasil */
+        .lab-item-badge.lab-item-kosong {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            font-weight: 600;
         }
 
         /* Jumlah pemeriksaan lainnya */

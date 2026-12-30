@@ -344,7 +344,7 @@
                                 ),
 
                                 Reagen: parseFloat(
-                                    item.Reagen || 0
+                                    item.BHPReagen || 0
                                 ),
 
                                 JumlahFile: parseInt(item.JumlahFile || 0),
@@ -941,7 +941,7 @@
 
                     Administrasi: parseFloat(h.Administrasi || 0),
 
-                    Reagen: parseFloat(h.Reagen || 0)
+                    Reagen: parseFloat(h.BHPReagen || 0)
 
                 });
 
@@ -1374,7 +1374,7 @@
                                 ),
 
                                 Reagen: parseFloat(
-                                    item.Reagen || 0
+                                    item.BHPReagen || 0
                                 ),
 
                                 JumlahFile: parseInt(

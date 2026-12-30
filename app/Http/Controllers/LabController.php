@@ -355,7 +355,8 @@ class LabController extends Controller
                     ISNULL(@JasaRS,0) AS JasaRS,
                     ISNULL(@Pembaca,0) AS Pembaca,
                     ISNULL(@Administrasi,0) AS Administrasi,
-                    ISNULL(@Reagen,0) AS Reagen;
+                    ISNULL(@Reagen,0) AS BHPReagen;
+                    
             ", [$idReg, $labID]);
 
             return response()->json([
